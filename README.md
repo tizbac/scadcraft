@@ -8,11 +8,18 @@
 
 **▶ Live demo in the browser:** <https://tizbac.github.io/scadcraft/>
 
-SCADCraft is a clean-room, OpenSCAD-compatible scripted solid modeler written entirely in Rust.
-A `.scad` file opens as-is: the same language, modules, functions, primitives, transformations,
-boolean operations, extrusions and `include`/`use` rules as OpenSCAD. The same Rust application
-runs as a native desktop app, as a WebAssembly app in the browser (WebGL2), and as an
-OpenSCAD-style command-line renderer.
+SCADCraft is a small wrapper application by [Tiziano Bacocco](https://github.com/tizbac)
+around [OpenRSCAD](https://github.com/matthova/openrscad). OpenRSCAD provides the clean-room,
+OpenSCAD-compatible language front end (`openrscad-syntax`, `openrscad-ir`,
+`openrscad-eval`) and the pure-Rust geometry renderer (`openrscad-geom`, vendored here as
+`scadcraft-geom`). SCADCraft adds the shared egui desktop/browser interface, the native and
+WebAssembly runners, the CLI wrapper, file handling and export workflow.
+
+The result is an OpenSCAD-compatible scripted solid modeler written entirely in Rust. A `.scad`
+file opens as-is: the same language, modules, functions, primitives, transformations, boolean
+operations, extrusions and `include`/`use` rules as OpenSCAD. The same Rust application runs as
+a native desktop app, as a WebAssembly app in the browser (WebGL2), and as an OpenSCAD-style
+command-line renderer.
 
 ![SCADCraft desktop](docs/screenshots/desktop.png)
 

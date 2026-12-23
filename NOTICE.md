@@ -1,7 +1,10 @@
 # NOTICE
 
-SCADCraft is licensed under MIT OR Apache-2.0 (see `LICENSE-MIT` and `LICENSE-APACHE`).
-Copyright (c) 2026 The SCADCraft Authors.
+SCADCraft is a small wrapper application by **Tiziano Bacocco** around
+[OpenRSCAD](https://github.com/matthova/openrscad). SCADCraft's own wrapper,
+interface, runners, CLI wrapper, file handling and export code is licensed under
+MIT OR Apache-2.0 (see `LICENSE-MIT` and `LICENSE-APACHE`).
+Copyright (c) 2026 Tiziano Bacocco.
 
 It incorporates or depends on the following open-source works:
 
