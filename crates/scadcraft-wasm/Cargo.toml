@@ -1,0 +1,17 @@
+[package]
+name = "scadcraft-wasm"
+description = "WebAssembly bindings for the SCADCraft OpenSCAD-compatible modeling engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+scadcraft-core = { workspace = true }
+wasm-bindgen = "0.2"
+console_error_panic_hook = "0.1"
+serde_json = { workspace = true }

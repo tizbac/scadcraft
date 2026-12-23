@@ -1,0 +1,30 @@
+[package]
+name = "scadcraft-ui"
+description = "Shared egui front end for SCADCraft desktop and web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+scadcraft-core = { workspace = true }
+egui = "0.37"
+egui_glow = "0.37"
+glow = "0.17"
+serde = { workspace = true }
+serde_json = { workspace = true }
+web-time = "1.1"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+rfd = "0.18"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = [
+    "Blob", "BlobPropertyBag", "Document", "Element", "Event", "EventTarget",
+    "File", "FileList", "HtmlAnchorElement", "HtmlElement", "HtmlInputElement",
+    "Url", "Window",
+] }

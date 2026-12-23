@@ -1,0 +1,20 @@
+[package]
+name = "scadcraft-geom"
+description = "SCADCraft's pure-Rust geometry renderer (derived from OpenRSCAD's openrscad-geom, Apache-2.0 OR MIT; native C++ backend removed)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+openrscad-ir = { workspace = true }
+thiserror = { workspace = true }
+# Pure-Rust Manifold CSG kernel — builds on native and wasm32-unknown-unknown.
+manifold-rust = "0.13.1"
+# Robust polygon triangulation with holes (earcut) — for text glyphs / polygons.
+earcutr = "0.4"
+# 2D polygon boolean ops (union/difference/intersection) — pure Rust, wasm-compatible.
+geo = "0.29"
+# DEFLATE decompression for 3MF import (ZIP entries are deflate-compressed).
+miniz_oxide = "0.8"

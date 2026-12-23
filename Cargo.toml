@@ -1,0 +1,46 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/scadcraft-core",
+    "crates/scadcraft-cli",
+    "crates/scadcraft-wasm",
+    "crates/scadcraft-geom",
+    "crates/scadcraft-ui",
+    "apps/scadcraft",
+    "apps/scadcraft-web",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/tizbac/scadcraft"
+rust-version = "1.89"
+
+[workspace.dependencies]
+scadcraft-core = { path = "crates/scadcraft-core" }
+
+# Language front end and pure-Rust geometry renderer, from OpenRSCAD
+# (Apache-2.0 OR MIT). Pinned to an immutable commit for reproducible builds.
+openrscad-syntax = { git = "https://github.com/matthova/openrscad", rev = "1a45bd33f2886c32bda32fe6e8358a67ab03f5ef" }
+openrscad-ir = { git = "https://github.com/matthova/openrscad", rev = "1a45bd33f2886c32bda32fe6e8358a67ab03f5ef" }
+openrscad-eval = { git = "https://github.com/matthova/openrscad", rev = "1a45bd33f2886c32bda32fe6e8358a67ab03f5ef" }
+scadcraft-geom = { path = "crates/scadcraft-geom" }
+
+# Storytold Craft libraries (MIT OR Apache-2.0).
+craft-mesh = { git = "https://github.com/storytold/craft-libs", rev = "4be7bed28a06e3b2725c44e2ba59058a7bb6044c", default-features = false, features = ["stl"] }
+
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+
+# Geometry is much slower in an unoptimised debug build; keep it usable with
+# `cargo run` while still checking debug assertions in our own crates.
+[profile.dev.package."*"]
+opt-level = 2

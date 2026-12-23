@@ -1,0 +1,18 @@
+[package]
+name = "scadcraft-desktop"
+description = "SCADCraft desktop — OpenSCAD-compatible solid modeling in pure Rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "scadcraft-desktop"
+path = "src/main.rs"
+
+[dependencies]
+scadcraft-ui = { path = "../../crates/scadcraft-ui" }
+eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "x11", "wayland", "accesskit", "clipboard"] }
+egui = "0.37"
+glow = "0.17"

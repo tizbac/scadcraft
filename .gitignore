@@ -1,0 +1,20 @@
+/target
+**/*.rs.bk
+.DS_Store
+*.swp
+*.swo
+
+# Playwright test dependencies and generated artifacts
+tests/web/node_modules/
+tests/web/package-lock.json
+tests/web/test-results/
+playwright-report/
+
+# Local packaging
+/dist/
+*.deb
+*.AppImage
+
+# Python
+__pycache__/
+*.pyc

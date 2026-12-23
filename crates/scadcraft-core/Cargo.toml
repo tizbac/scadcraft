@@ -1,0 +1,21 @@
+[package]
+name = "scadcraft-core"
+description = "OpenSCAD-compatible language evaluation and pure-Rust solid modeling core for SCADCraft"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+openrscad-syntax = { workspace = true }
+openrscad-ir = { workspace = true }
+openrscad-eval = { workspace = true }
+scadcraft-geom = { workspace = true }
+craft-mesh = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3"

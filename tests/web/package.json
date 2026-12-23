@@ -1,0 +1,12 @@
+{
+  "name": "scadcraft-web-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Browser end-to-end tests for SCADCraft's WebAssembly build",
+  "scripts": {
+    "test": "node e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

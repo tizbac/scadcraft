@@ -1,0 +1,23 @@
+[package]
+name = "scadcraft-cli"
+description = "Command line OpenSCAD-compatible renderer for SCADCraft"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "scadcraft"
+path = "src/main.rs"
+
+[dependencies]
+scadcraft-core = { workspace = true }
+openrscad-syntax = { workspace = true }
+openrscad-eval = { workspace = true }
+anyhow = { workspace = true }
+clap = { version = "4", features = ["derive"] }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3"
