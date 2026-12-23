@@ -17,7 +17,7 @@ env:
 
 jobs:
   web:
-    name: Browser bundle and release
+    name: WebAssembly bundle
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,17 +35,92 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: scadcraft-web
-          path: |
-            dist/release/scadcraft-web-*.zip
-            dist/release/SHA256SUMS.txt
+          path: dist/release/scadcraft-web-*.zip
           if-no-files-found: error
-      - name: Publish GitHub release
-        if: startsWith(github.ref, 'refs/tags/v')
+
+  linux:
+    name: Linux packages (.deb, .rpm, portable)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install rpmbuild
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm
+      - name: Build release binaries
+        run: cargo build --release --locked -p scadcraft-desktop -p scadcraft-cli
+      - name: Build .deb, .rpm and portable tar.gz
+        run: bash scripts/package-linux.sh --skip-build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scadcraft-linux
+          path: |
+            dist/release/scadcraft_*.deb
+            dist/release/scadcraft-*.x86_64.rpm
+            dist/release/scadcraft-*-linux-x86_64-portable.tar.gz
+          if-no-files-found: error
+
+  windows:
+    name: Windows installer and portable
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          $nsis = @("C:\Program Files (x86)\NSIS\makensis.exe", "C:\Program Files\NSIS\makensis.exe") |
+            Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $nsis) {
+            choco install nsis -y --no-progress
+          }
+          $dirs = @("C:\Program Files (x86)\NSIS", "C:\Program Files\NSIS") |
+            Where-Object { Test-Path (Join-Path $_ "makensis.exe") }
+          if (-not $dirs) { throw "NSIS (makensis) not found after install" }
+          Add-Content -Path $env:GITHUB_PATH -Value $dirs[0]
+      - name: Build Windows binaries
+        run: cargo build --release --locked -p scadcraft-desktop -p scadcraft-cli
+      - name: Build NSIS installer and portable zip
+        run: pwsh -File scripts/package-windows.ps1 -SkipBuild
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scadcraft-windows
+          path: |
+            dist/release/scadcraft-*-windows-x86_64-setup.exe
+            dist/release/scadcraft-*-windows-x86_64-portable.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [web, linux, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: scadcraft-*
+          path: release-assets
+          merge-multiple: true
+      - name: Generate combined SHA256SUMS
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release-assets
+          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -printf '%f\n' |
+            LC_ALL=C sort | xargs sha256sum > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Create or update release and upload all assets
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           tag="${GITHUB_REF_NAME}"
-          gh release view "$tag" >/dev/null 2>&1 || \
-            gh release create "$tag" --title "SCADCraft $tag" --generate-notes
-          gh release upload "$tag" dist/release/scadcraft-web-*.zip dist/release/SHA256SUMS.txt --clobber
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --title "SCADCraft ${tag#v}" --generate-notes
+          fi
+          gh release upload "$tag" release-assets/* --clobber

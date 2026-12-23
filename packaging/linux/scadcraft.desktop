@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=SCADCraft
+GenericName=Solid Modeling
+Comment=OpenSCAD-compatible solid modeling in pure Rust
+Exec=scadcraft-desktop %F
+TryExec=scadcraft-desktop
+Icon=scadcraft
+Terminal=false
+Categories=Graphics;Engineering;
+Keywords=scad;openscad;3d;cad;modeling;
+StartupNotify=true

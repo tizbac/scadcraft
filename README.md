@@ -245,6 +245,16 @@ does not need COOP/COEP headers or threads.
 For deployment, `.github/workflows/pages.yml` rebuilds the wasm app and publishes `web/` to
 GitHub Pages on every push to `main`.
 
+### Release packages
+
+Every GitHub release publishes, with a combined `SHA256SUMS.txt`:
+
+- **Windows**: `scadcraft-<ver>-windows-x86_64-setup.exe` (NSIS per-user installer with Start Menu/Desktop shortcuts, `.scad` file association and uninstaller) and `scadcraft-<ver>-windows-x86_64-portable.zip`.
+- **Linux**: `scadcraft_<ver>_amd64.deb`, `scadcraft-<ver>-1.x86_64.rpm` and `scadcraft-<ver>-linux-x86_64-portable.tar.gz`, containing `scadcraft-desktop`, the `scadcraft` CLI, desktop entry, icons, examples and license files.
+- **Web**: `scadcraft-web-<ver>.zip`.
+
+Local packaging: `scripts/package-linux.sh` (requires `dpkg-deb` and `rpmbuild`) and `scripts/package-windows.ps1` (Windows + NSIS). The CI workflow `.github/workflows/release.yml` builds all artifacts on tags `v*` and can be tested with `workflow_dispatch`.
+
 ### Embedding the headless engine
 
 `crates/scadcraft-wasm` exposes `render(source, names, values, file_names, file_contents,
