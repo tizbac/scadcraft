@@ -28,7 +28,10 @@
     init().then(() => {
       // The Rust entry point starts eframe's WebRunner asynchronously; hide the
       // overlay on the first painted frame (or after a short grace period).
-      requestAnimationFrame(() => requestAnimationFrame(() => loading.classList.add('hidden')));
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        loading.classList.add('hidden');
+        setTimeout(() => loading.remove(), 450);
+      }));
     }).catch((err) => {
       console.error(err);
       text.textContent = 'Could not start SCADCraft: ' + (err && err.message ? err.message : String(err));

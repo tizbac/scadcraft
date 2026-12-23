@@ -132,6 +132,12 @@ pub struct ScadcraftApp {
     toast: Option<Toast>,
     last_render_ms: f32,
     stat_tab: StatsTab,
+    hosted: bool,
+    host_save_requested: bool,
+    #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+    host_saved_source: String,
+    #[cfg(target_arch = "wasm32")]
+    web_bridge: Option<crate::web_bridge::WebBridge>,
 }
 
 impl ScadcraftApp {
@@ -141,6 +147,11 @@ impl ScadcraftApp {
         let mut app = Self::empty(ex.file.to_string(), ex.source.to_string(), Some(0));
         app.schema_refresh(true);
         app.do_render(0.0);
+        #[cfg(target_arch = "wasm32")]
+        if let Some(bridge) = crate::web_bridge::WebBridge::connect("scadcraft", "scadcraft_canvas") {
+            app.hosted = true;
+            app.web_bridge = Some(bridge);
+        }
         app
     }
 
@@ -155,6 +166,7 @@ impl ScadcraftApp {
     fn empty(file_name: String, source: String, example: Option<usize>) -> Self {
         let last_seen_source = source.clone();
         let schema_for = source.clone();
+        let source_for_host_saved = source.clone();
         Self {
             render_ctx: RenderContext::new(),
             source,
@@ -180,7 +192,41 @@ impl ScadcraftApp {
             toast: None,
             last_render_ms: 0.0,
             stat_tab: StatsTab::Volume,
+            hosted: false,
+            host_save_requested: false,
+            host_saved_source: source_for_host_saved,
+            #[cfg(target_arch = "wasm32")]
+            web_bridge: None,
         }
+    }
+
+    /// Unsaved changes relative to what the hosting page last opened or saved.
+    #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+    fn host_dirty(&self) -> bool {
+        self.hosted && self.source != self.host_saved_source
+    }
+
+    #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+    fn open_host_document(&mut self, name: Option<&str>, bytes: &[u8], now: f64) {
+        let mut name = name.unwrap_or("model.scad").trim().to_string();
+        if name.is_empty() {
+            name = "model.scad".to_string();
+        }
+        if !name.to_ascii_lowercase().ends_with(".scad") {
+            name.push_str(".scad");
+        }
+        self.source = String::from_utf8_lossy(bytes).into_owned();
+        self.file_name = name;
+        self.extras.clear();
+        self.selected_example = None;
+        self.last_seen_source = self.source.clone();
+        self.schema_for.clear();
+        self.schema_dirty = true;
+        self.refresh_schema_if_needed();
+        self.last_edit_time = now;
+        self.render_requested = true;
+        self.host_saved_source = self.source.clone();
+        self.host_save_requested = false;
     }
 
     pub fn destroy(&mut self, gl: Option<&glow::Context>) {
@@ -446,6 +492,25 @@ impl ScadcraftApp {
         let ctx = root.ctx().clone();
         let now = ctx.input(|i| i.time);
 
+        #[cfg(target_arch = "wasm32")]
+        if let Some(bridge) = self.web_bridge.as_mut() {
+            bridge.set_ctx(&ctx);
+            let events = bridge.take_events();
+            for event in events {
+                match event {
+                    crate::web_bridge::Event::Open { name, bytes } => {
+                        self.open_host_document(name.as_deref(), &bytes, now);
+                    }
+                }
+            }
+        }
+
+        if self.hosted
+            && ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, Key::S))
+        {
+            self.host_save_requested = true;
+        }
+
         // Drag-and-drop and asynchronously loaded browser files.
         let dropped = ctx.input(|i| i.raw.dropped_files.clone());
         let hovering_files = ctx.input(|i| !i.raw.hovered_files.is_empty());
@@ -500,6 +565,37 @@ impl ScadcraftApp {
             self.render_requested = false;
             self.do_render(now);
             ctx.request_repaint();
+        }
+
+        #[cfg(target_arch = "wasm32")]
+        {
+            let bridge_save = self
+                .web_bridge
+                .as_ref()
+                .map(|b| b.take_save_request())
+                .unwrap_or(false);
+            let want_save = self.host_save_requested || bridge_save;
+            if want_save && self.hosted {
+                self.host_save_requested = false;
+                let name = self.file_name.clone();
+                let bytes = self.source.as_bytes().to_vec();
+                let mut error = None;
+                if let Some(bridge) = self.web_bridge.as_ref() {
+                    match bridge.post_save(&name, &bytes, false) {
+                        Ok(()) => {
+                            self.host_saved_source = self.source.clone();
+                        }
+                        Err(err) => error = Some(err),
+                    }
+                }
+                if let Some(err) = error {
+                    self.set_toast(now, format!("Save failed: {err}"), true);
+                }
+            }
+            let dirty = self.host_dirty();
+            if let Some(bridge) = self.web_bridge.as_mut() {
+                bridge.post_dirty(dirty);
+            }
         }
     }
 
@@ -587,6 +683,14 @@ impl ScadcraftApp {
                             RichText::new("GitHub").color(theme::MUTED),
                             "https://github.com/tizbac/scadcraft",
                         );
+                        if self.hosted
+                            && ui
+                                .add(theme::primary_button("Save"))
+                                .on_hover_text("Save to the document in Files (Ctrl/Cmd + S)")
+                                .clicked()
+                        {
+                            self.host_save_requested = true;
+                        }
                         let export_text =
                             RichText::new("Export").color(Color32::from_rgb(207, 216, 228));
                         ui.menu_button(export_text, |ui| {

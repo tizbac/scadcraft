@@ -15,6 +15,8 @@ pub mod glview;
 pub mod highlight;
 pub mod io_bridge;
 pub mod theme;
+#[cfg(target_arch = "wasm32")]
+pub mod web_bridge;
 
 pub use app::ScadcraftApp;
 

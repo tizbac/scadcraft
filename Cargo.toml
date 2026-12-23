@@ -29,6 +29,7 @@ scadcraft-geom = { path = "crates/scadcraft-geom" }
 
 # Storytold Craft libraries (MIT OR Apache-2.0).
 craft-mesh = { git = "https://github.com/storytold/craft-libs", rev = "4be7bed28a06e3b2725c44e2ba59058a7bb6044c", default-features = false, features = ["stl"] }
+craft-web-host = { git = "https://github.com/storytold/craft-libs", rev = "4be7bed28a06e3b2725c44e2ba59058a7bb6044c" }
 
 anyhow = "1"
 serde = { version = "1", features = ["derive"] }
