@@ -2,6 +2,12 @@
 
 **OpenSCAD syntax. Pure-Rust geometry. One desktop-class egui UI on native and WebAssembly.**
 
+[![CI](https://github.com/tizbac/scadcraft/actions/workflows/ci.yml/badge.svg)](https://github.com/tizbac/scadcraft/actions/workflows/ci.yml)
+[![Deploy WebAssembly app to GitHub Pages](https://github.com/tizbac/scadcraft/actions/workflows/pages.yml/badge.svg)](https://github.com/tizbac/scadcraft/actions/workflows/pages.yml)
+[![Live demo](https://img.shields.io/badge/live%20demo-tizbac.github.io%2Fscadcraft-f5b942)](https://tizbac.github.io/scadcraft/)
+
+**▶ Live demo in the browser:** <https://tizbac.github.io/scadcraft/>
+
 SCADCraft is a clean-room, OpenSCAD-compatible scripted solid modeler written entirely in Rust.
 A `.scad` file opens as-is: the same language, modules, functions, primitives, transformations,
 boolean operations, extrusions and `include`/`use` rules as OpenSCAD. The same Rust application
